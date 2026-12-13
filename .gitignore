@@ -1,0 +1,13 @@
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.tmp
+
+# Never commit device backups, firmware dumps, or third-party APKs
+backups*/
+*.img
+*.bin
+*.apk
+*.jks
