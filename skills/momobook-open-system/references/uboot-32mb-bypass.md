@@ -1,4 +1,4 @@
-# RK3566 U-Boot 32 MiB Read-Limit Bypass & Safe Backup Procedure
+# RK3566 U-Boot 32 MiB Read-Limit Bypass & Backup Procedure
 
 ## Problem Statement
 

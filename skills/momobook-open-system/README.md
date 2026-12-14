@@ -1,8 +1,10 @@
 # momoBOOK Open-System Agent Skill (`momobook-open-system`)
 
-A portable, cross-agent **Agent Skill** for safely backing up, unlocking, rooting, and opening the **momoBOOK 7-inch Color E-Ink e-reader** (`Moaan EPD108_A06`, Rockchip RK3566, Android 11).
+An unofficial, cross-agent **Agent Skill** for backing up, unlocking, rooting, and opening the **momoBOOK 7-inch Color E-Ink e-reader** (`Moaan EPD108_A06`, Rockchip RK3566, Android 11).
 
-Built from two real end-to-end device modifications (`eng.wangyu.20260604.022018`) with zero hardcoded personal paths.
+Written from two end-to-end modifications of real devices on one firmware build, with no hardcoded personal paths. Other firmware builds may differ.
+
+> **Unofficial; use at your own risk.** Not affiliated with momo.com Inc., Moaan, or Rockchip; "momoBOOK" is a trademark of its owner. Use only on a device you own. Modification may void your warranty or brick the device. This skill does not cover bypassing DRM or any app's root detection. See the full [Disclaimer](../../README.md#disclaimer).
 
 ## Contents
 
@@ -13,13 +15,12 @@ momobook-open-system/
 ├── references/
 │   ├── uboot-32mb-bypass.md               # RK3566 32 MiB read-wall bypass, Maskrom SPL rules & waveform backup
 │   ├── services-jar-patch.md              # MoanFunApi.buildUserVersion() smali patch + ART OAT whiteouts
-│   ├── bookstore-ecosystem.md             # Verified Play IDs for 8 Taiwan/Global ebook stores + batch flow
-│   └── troubleshooting.md                 # Win11 driver, Maskrom write, Aurora hang, Magisk & waveform fixes
+│   ├── bookstore-ecosystem.md             # Play IDs for Taiwan/Global ebook reader apps + batch flow
+│   └── troubleshooting.md                 # Win11 driver, Maskrom write, Aurora hang, Magisk & waveform notes
 └── scripts/
     ├── deploy-open-module.sh              # Magisk Systemless module + BusyBox + system.prop + OAT whiteouts
     ├── fix-aurora-installer.sh            # Permanent Aurora Store Root Installer fix + stuck cache recovery
-    ├── batch-install-bookstores.ps1       # Automated Aurora Store batch installer for 8 ebook stores
-    └── enable-denylist.sh                 # Zygisk + Enforce DenyList for Books.com.tw & Taiwan bookstores
+    └── batch-install-bookstores.ps1       # Automated Aurora Store batch installer for ebook reader apps
 ```
 
 ## How to Install into Any AI Coding Agent

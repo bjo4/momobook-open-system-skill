@@ -12,8 +12,6 @@ set -e
 MOD=/data/adb/modules/momobook_open
 LAUNCHER_PKG="${LAUNCHER_PKG:-com.saranomy.nolauncher.eink}"
 LAUNCHER_CLS="${LAUNCHER_CLS:-com.saranomy.nolauncher.NoLauncher}"
-MAGISK_BIN="/debug_ramdisk/magisk"
-[ -x "$MAGISK_BIN" ] || MAGISK_BIN="magisk"
 
 # 1. Bootstrap Magisk BusyBox on fresh root
 if [ -f /data/local/tmp/busybox ]; then
@@ -28,11 +26,11 @@ mkdir -p "$MOD/system/framework/oat/arm64" "$MOD/system/app/Magisk"
 
 cat <<'EOF' > "$MOD/module.prop"
 id=momobook_open
-name=momoBOOK Open System
+name=Open System for momoBOOK (unofficial)
 version=v1.2
 versionCode=3
 author=community
-description=Systemless services.jar APK unlock, custom E-Ink launcher binding, and Magisk for momoBOOK
+description=Unofficial; not affiliated with momo.com or Moaan. Systemless services.jar APK unlock, custom E-Ink launcher binding, and Magisk for momoBOOK
 EOF
 
 cat <<EOF > "$MOD/system.prop"
@@ -70,17 +68,13 @@ if [ -f /data/local/tmp/Magisk.apk ]; then
     rm -f /data/local/tmp/Magisk.apk
 fi
 
-# Never keep a manual system/bin/su inside module so Magisk Zygisk DenyList can hide su cleanly
+# Never keep a manual system/bin/su inside the module; let Magisk manage su natively
 rm -rf "$MOD/system/bin"
 
 chmod 755 "$MOD" "$MOD/system" "$MOD/system/framework" "$MOD/system/framework/oat" \
           "$MOD/system/framework/oat/arm64" "$MOD/system/app" "$MOD/system/app/Magisk"
 chmod 644 "$MOD/module.prop" "$MOD/system.prop"
 chcon -R u:object_r:system_file:s0 "$MOD/system"
-
-# 5. Pre-enable Magisk Zygisk & Enforce DenyList (activates after reboot)
-"$MAGISK_BIN" --sqlite 'REPLACE INTO settings (key,value) VALUES("zygisk",1);'
-"$MAGISK_BIN" --denylist enable
 
 mkdir -p /sdcard/Books
 ls -la "$MOD" "$MOD/system/framework" "$MOD/system/framework/oat/arm64"

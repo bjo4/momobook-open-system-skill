@@ -36,12 +36,9 @@
 - **Permanent Fix**: Run [fix-aurora-installer.sh](../scripts/fix-aurora-installer.sh) as root to grant Magisk Root (`policy=2`) + `REQUEST_INSTALL_PACKAGES allow` + switch `PREFERENCE_INSTALLER_ID` to `2` (Root Installer).
 - **Manual Recovery** (if an app's split APKs are already cached in `/data/data/com.aurora.store/cache/Downloads/<pkg>/<ver>/`): install via `pm install-create -r -S <total>` -> `pm install-write` -> `pm install-commit`.
 
-## 7. 博客來電子書 (`tw.com.books.android.ebook`) Refuses Login ("作業系統保護不當或被破解")
-- **Fix**:
-  1. Confirm `tw.com.books.android.ebook` is ALREADY installed, then run [enable-denylist.sh](../scripts/enable-denylist.sh) as root (enables Zygisk, enforces DenyList, adds `tw.com.books.android.ebook`, removes any manual `momobook_open/system/bin/su`).
-  2. Reboot once if Zygisk was not previously enabled.
-  3. Verify `/debug_ramdisk/magisk --denylist status` prints `Denylist is enforced` and `--denylist ls` lists `tw.com.books.android.ebook`.
-  4. If an app still flags the Magisk Manager package itself, open Magisk Manager -> Settings -> **Hide the Magisk app (隱藏 Magisk 應用程式)**.
+## 7. An Ebook Store App Refuses to Run or Log In on the Rooted Device
+- **Cause**: Some store apps (for example 博客來電子書, which shows "作業系統保護不當或被破解") check for root as part of their content protection.
+- **What to do**: This is the service's policy, and this project does not provide ways to bypass DRM or root detection. Read that store's books on another, unmodified device, or restore the stock `boot_<slot>_orig.img` from your backup to remove root.
 
 ## 8. Blank E-Ink Screen After Accidental `waveform` Corruption
 - **Fix**: Flash a verified 2 MiB `waveform.img` (`0x1000` sectors, valid PVI `.wbf` header) from the same hardware model (`Moaan EPD108_A06`, 7" Kaleido 3 1264×1680) back to LBA `0x8000` via Maskrom + SPL Loader (`write-image --partition waveform --verify waveform.img`), then restore `boot`.

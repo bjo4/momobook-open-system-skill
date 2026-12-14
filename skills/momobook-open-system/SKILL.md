@@ -3,17 +3,21 @@ name: momobook-open-system
 description: >-
   Portable end-to-end open-system modification runbook for the momoBOOK 7-inch
   Color E-Ink e-reader (Moaan EPD108_A06, Rockchip RK3566, Android 11, A/B
-  partitions). Use this skill when the user wants to safely back up a momoBOOK
+  partitions). Use this skill when the user wants to back up a momoBOOK they own
   (including waveform, uboot, vbmeta, boot), bypass the 32 MiB RKUSB read wall,
   root with Magisk v28.1, patch services.jar to unlock third-party APK installs
   (INSTALL_FAILED_VERIFICATION_FAILURE), replace the stock launcher, permanently
-  fix Aurora Store installs, batch-install major Taiwan/global ebook stores, or
-  configure Magisk Zygisk DenyList for root-checking stores like Books.com.tw.
+  fix Aurora Store installs, or batch-install official Taiwan/global ebook reader
+  apps. Unofficial; not affiliated with momo.com or Moaan.
 ---
 
 # momoBOOK (RK3566 / Moaan EPD108_A06) Open-System Mod Skill
 
-A portable, battle-tested runbook for safely backing up, rooting, unlocking, and configuring **momoBOOK** (`Moaan EPD108_A06`, Rockchip RK3566, Android 11, 2GB RAM, 64GB eMMC, A/B slots) on Windows.
+An unofficial runbook for backing up, rooting, unlocking, and configuring **momoBOOK** (`Moaan EPD108_A06`, Rockchip RK3566, Android 11, 2GB RAM, 64GB eMMC, A/B slots) on Windows.
+
+> **Before starting, tell the user once:** this is unofficial and not affiliated with momo.com or Moaan; it is only for a device they own; it may void the warranty and can brick the device. Get their confirmation before continuing.
+>
+> **Out of scope:** Do not help bypass DRM, license checks, or any third-party app's root/integrity detection (for example hiding root from ebook store apps). If a store app refuses to run on the rooted device, tell the user this is that service's policy and leave it there.
 
 > **Hard Safety Rules (NEVER violate)**
 > 1. **Per-device backup isolation**: Always create `backups-<serial>/` for each device. Never overwrite another unit's original backups.
@@ -126,21 +130,20 @@ Follow [services-jar-patch.md](./references/services-jar-patch.md) to patch `Pac
    - Installs `/data/adb/magisk/busybox` (`chmod 755`)
    - Deploys `services.jar` + ART OAT character-device `0 0` whiteouts (`services.{art,odex,vdex}`) and clears stale dalvik-cache
    - Writes `system.prop` binding `ro.launcher.package.name` & `ro.launcher.class.name`
-   - Enables `zygisk=1` and `denylist=1` via `/debug_ramdisk/magisk` (explicit full path!)
-   - Removes any manual `system/bin/su` symlink inside the module so Magisk manages & hides `su` natively
+   - Removes any manual `system/bin/su` symlink inside the module so Magisk manages `su` natively
 3. Reboot once (first boot after clearing `services` ART cache takes ~45–60s).
 
 > **Magisk SQLite Warning**: Never execute `PRAGMA` statements via `magisk --sqlite`—it causes `magiskd` to exit (`No daemon is currently running`). Always call `/debug_ramdisk/magisk` explicitly when `$PATH` doesn't include `/debug_ramdisk`.
 
 **Validation**:
 ```powershell
-adb -s <serial> shell "getprop ro.launcher.package.name; /debug_ramdisk/su -c '/debug_ramdisk/magisk --denylist status'"
-# Expected: com.saranomy.nolauncher.eink  AND  Denylist is enforced
+adb -s <serial> shell "getprop ro.launcher.package.name"
+# Expected: com.saranomy.nolauncher.eink
 ```
 
 ---
 
-## Phase 6: Install Reading Suite, Fix Aurora Store & Configure Bookstore DenyList
+## Phase 6: Install Reading Suite & Fix Aurora Store
 
 1. Install core reading tools via native `adb -s <serial> install -r` (also validates `services.jar` unlock):
    - Custom E-Ink Launcher (if updating over system copy), `KOReader`, `EinkBro`, `AuroraStore`.
@@ -153,17 +156,15 @@ adb -s <serial> shell "getprop ro.launcher.package.name; /debug_ramdisk/su -c '/
    - Grant Aurora Store's UID permanent Magisk root (`policy=2`)
    - Grant `appops set com.aurora.store REQUEST_INSTALL_PACKAGES allow`
    - Switch `PREFERENCE_INSTALLER_ID` from `0` (Session) to `2` (Root Installer)
-4. Install major Taiwan & global ebook stores using the verified Play package IDs in [bookstore-ecosystem.md](./references/bookstore-ecosystem.md) (or automate via [batch-install-bookstores.ps1](./scripts/batch-install-bookstores.ps1)).
-5. **ONLY AFTER the bookstore apps are installed**, run [enable-denylist.sh](./scripts/enable-denylist.sh) as root to add root-checking stores (Books.com.tw `tw.com.books.android.ebook`, Readmoo, HyRead 3, BOOK☆WALKER, Kobo) to Zygisk DenyList.
+4. Optionally install official Taiwan & global ebook reader apps using the Play package IDs in [bookstore-ecosystem.md](./references/bookstore-ecosystem.md) (or automate via [batch-install-bookstores.ps1](./scripts/batch-install-bookstores.ps1)). Some store apps refuse to run on rooted devices; that is the service's policy, and this skill does not work around it.
 
 **Validation**:
 ```sh
-/debug_ramdisk/magisk --denylist status   # Expected: Denylist is enforced
-/debug_ramdisk/magisk --denylist ls       # Lists tw.com.books.android.ebook, etc.
+adb -s <serial> shell pm list packages | findstr /i "koreader einkbro aurora"
 ```
 
 ---
 
 ## Troubleshooting
 
-See [troubleshooting.md](./references/troubleshooting.md) for verified fixes covering Win11 Rockusb driver installation, Maskrom write errors, Home-key lockouts, Aurora Store Split-APK recovery, `magiskd` recovery, and Books.com.tw root-detection workarounds.
+See [troubleshooting.md](./references/troubleshooting.md) for fixes covering Win11 Rockusb driver installation, Maskrom write errors, Home-key lockouts, Aurora Store Split-APK recovery, `magiskd` recovery, and waveform recovery.
